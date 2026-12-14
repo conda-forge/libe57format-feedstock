@@ -20,13 +20,15 @@ build:
         - cmake -G Ninja -S . -B build ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX="${PREFIX}" -DCMAKE_BUILD_TYPE=Release -DE57_BUILD_SHARED=ON -DE57_BUILD_TEST=ON -DE57_USE_EXTERNAL_GTEST=ON -DE57_USE_EXTERNAL_CRCPP=ON -DE57_RELEASE_LTO=OFF
         - cmake --build build
         - if: build_platform == target_platform
-          then: ./build/testE57
+          # SimpleWriterImageOneJPEG::SetUp() asserts on test-data files before the
+          # TestData::Exists() skip check, so it fails without libE57Format-test-data.
+          then: ./build/testE57 "--gtest_filter=-SimpleWriterImageOneJPEG.*"
         - cmake --install build
     - if: win
       then:
         - cmake -G Ninja -S . -B build %CMAKE_ARGS% -DCMAKE_INSTALL_PREFIX="%LIBRARY_PREFIX%" -DCMAKE_BUILD_TYPE=Release -DE57_BUILD_SHARED=ON -DE57_BUILD_TEST=ON -DE57_USE_EXTERNAL_GTEST=ON -DE57_USE_EXTERNAL_CRCPP=ON -DE57_RELEASE_LTO=OFF
         - cmake --build build
-        - build\testE57.exe
+        - build\testE57.exe --gtest_filter=-SimpleWriterImageOneJPEG.*
         - cmake --install build
 
 requirements:

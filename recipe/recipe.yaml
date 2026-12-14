@@ -11,6 +11,9 @@ package:
 source:
   url: https://github.com/asmaloney/libE57Format/archive/refs/tags/v${{ version }}.tar.gz
   sha256: 57020c10e5711be87c60f99c60394b86e333236187f7de90374da02394d3ec4b
+  patches:
+    # Upstream bug: SimpleWriterImageOneJPEG fails instead of skipping without test data
+    - patches/0001-skip-jpeg-image-tests-without-test-data.patch
 
 build:
   number: 0
@@ -20,15 +23,13 @@ build:
         - cmake -G Ninja -S . -B build ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX="${PREFIX}" -DCMAKE_BUILD_TYPE=Release -DE57_BUILD_SHARED=ON -DE57_BUILD_TEST=ON -DE57_USE_EXTERNAL_GTEST=ON -DE57_USE_EXTERNAL_CRCPP=ON -DE57_RELEASE_LTO=OFF
         - cmake --build build
         - if: build_platform == target_platform
-          # SimpleWriterImageOneJPEG::SetUp() asserts on test-data files before the
-          # TestData::Exists() skip check, so it fails without libE57Format-test-data.
-          then: ./build/testE57 "--gtest_filter=-SimpleWriterImageOneJPEG.*"
+          then: ./build/testE57
         - cmake --install build
     - if: win
       then:
         - cmake -G Ninja -S . -B build %CMAKE_ARGS% -DCMAKE_INSTALL_PREFIX="%LIBRARY_PREFIX%" -DCMAKE_BUILD_TYPE=Release -DE57_BUILD_SHARED=ON -DE57_BUILD_TEST=ON -DE57_USE_EXTERNAL_GTEST=ON -DE57_USE_EXTERNAL_CRCPP=ON -DE57_RELEASE_LTO=OFF
         - cmake --build build
-        - build\testE57.exe --gtest_filter=-SimpleWriterImageOneJPEG.*
+        - build\testE57.exe
         - cmake --install build
 
 requirements:

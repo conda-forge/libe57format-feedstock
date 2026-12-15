@@ -1,0 +1,19 @@
+Skip SimpleWriterImageOneJPEG in SetUp() when test data is unavailable.
+SetUp() asserts that images/image.jpg can be opened before the test body's
+TestData::Exists() skip check runs, so the tests fail without libE57Format-test-data.
+main.cpp overrides --gtest_filter, so the tests cannot be excluded from the command line.
+
+--- a/test/src/test_SimpleWriterImages.cpp	2026-12-15 11:51:52.035437743 +1300
++++ b/test/src/test_SimpleWriterImages.cpp	2026-12-15 11:51:52.056591317 +1300
+@@ -27,6 +27,11 @@
+ 
+       void SetUp() override
+       {
++         if ( !TestData::Exists() )
++         {
++            GTEST_SKIP_( "(test data not available)" );
++         }
++
+          std::ifstream image( TestData::Path() + "/images/image.jpg",
+                               std::ifstream::ate | std::ifstream::binary );
+ 
